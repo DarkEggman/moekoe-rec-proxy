@@ -1,0 +1,6 @@
+﻿host/node.exe
+host/auth.json
+host/liked-cache.json
+host/pool-*.json
+host/state.json
+host/proxy-run.log

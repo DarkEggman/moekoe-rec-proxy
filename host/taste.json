@@ -1,0 +1,12 @@
+{
+  "_help": "把偏好直接写在这里，比任何算法都准。改完重启 MoeKoe 生效。",
+  "_help_likedArtists": "常听的歌手名，原样写中文名，例如 \"李荣浩\"、\"陈粒\"。填了就会优先推他们的歌 + 同风格作品",
+  "_help_likedTags": "喜欢的风格标签，例如 \"民谣\"、\"摇滚\"、\"国语流行\"、\"中国风\"。命中就加分",
+  "_help_bannedTags": "绝对不要的标签，命中整首丢掉",
+  "_help_bannedTitlePattern": "歌名正则，命中就丢掉。例如 \"\\\\(DJ|remix|高燃\\\\)\"",
+
+  "likedArtists": [],
+  "likedTags": [],
+  "bannedTags": ["快手", "广场舞", "喊麦", "非主流"],
+  "bannedTitlePattern": ""
+}
