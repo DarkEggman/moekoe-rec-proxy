@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>推荐增强代理 · 使用引导</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="head">
+      <img class="logo" src="icons/icon128.png" alt="">
+      <div class="titles">
+        <h1>推荐增强代理 <span id="version" class="ver"></span></h1>
+        <p class="sub">按收藏和播放口味，重做每日推荐</p>
+      </div>
+    </header>
+
+    <section id="status" class="status" data-state="checking">
+      <span class="dot"></span>
+      <span id="statusText">正在检查…</span>
+    </section>
+
+    <ol class="steps">
+      <li>
+        <span class="num">1</span>
+        <div class="body">
+          <b>授权本地程序</b>
+          <span>设置 → 插件 → 本插件卡片下方「本地二进制可执行程序权限」→ 点 <em>授权</em> → <em>同意授权</em></span>
+        </div>
+      </li>
+      <li>
+        <span class="num">2</span>
+        <div class="body">
+          <b>打开 API 模式</b>
+          <span>设置 → API 模式 → 打开开关</span>
+        </div>
+      </li>
+      <li>
+        <span class="num">3</span>
+        <div class="body">
+          <b>RPC 地址指向代理</b>
+          <span class="rpc">设置 → RPC 地址 → 自定义 → <code>http://127.0.0.1:6530</code><button id="copyRpc" class="copy" type="button">复制</button></span>
+        </div>
+      </li>
+    </ol>
+
+    <p class="tip">完成后在「设置 → 插件」点一次 <b>重新加载插件</b>（或重启 MoeKoe）；首次生成候选池约 20~40 秒。</p>
+
+    <footer class="foot">
+      <button id="refresh" class="btn" type="button">刷新状态</button>
+      <span class="note">仅 Windows · 无需另装 Node</span>
+    </footer>
+
+    <section class="starcard">
+      <div class="who">
+        <img class="avatar" src="icons/author.png" alt="DarkEggman">
+        <div class="who-text">
+          <div class="who-line"><b>DarkEggman</b><span class="tag">作者</span></div>
+          <span class="who-sub">喜欢的话，给项目点个 Star</span>
+        </div>
+      </div>
+      <a class="star-btn" href="https://github.com/DarkEggman/moekoe-rec-proxy" target="_blank" rel="noopener">★ 去 GitHub 点 Star</a>
+    </section>
+  </main>
+  <script src="settings.js" defer></script>
+</body>
+</html>
