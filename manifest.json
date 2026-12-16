@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "推荐增强代理",
   "plugin_id": "moekoe-rec-proxy",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "把「每日推荐」「私人好歌推荐」变得更懂你：按收藏和播放口味挑歌，每天换新。装好后点右侧「设置」，按 3 步开启（仅 Windows）。",
   "icons": { "128": "icons/icon128.png" },
   "moekoe": true,

@@ -42,8 +42,11 @@
     const j = await readHealth();
     if (j) {
       const pool = Number(j.poolSize || 0);
-      if (j.building) {
-        setStatus('ok', '代理启动中，候选池生成中…');
+      const recRequests = Number(j.recRequests || 0);
+      if (!recRequests) {
+        setStatus('warn', '代理已启动，但还没收到推荐请求 — 检查 API 模式与 RPC 地址 6530');
+      } else if (j.building) {
+        setStatus('ok', '已收到推荐请求，候选池生成中…');
       } else {
         setStatus('ok', '代理运行中 · 候选池 ' + pool + ' 首' + (j.hasAuth ? '' : '（登录后更准）'));
       }

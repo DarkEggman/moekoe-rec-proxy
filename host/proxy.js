@@ -205,7 +205,14 @@ function readJSON(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
 }
 function writeJSON(file, obj) {
-  try { fs.writeFileSync(file, JSON.stringify(obj), 'utf8'); } catch (e) { log('写文件失败:', file, e.message); }
+  const tmp = file + '.tmp';
+  try {
+    fs.writeFileSync(tmp, JSON.stringify(obj), 'utf8');
+    fs.renameSync(tmp, file);
+  } catch (e) {
+    try { fs.unlinkSync(tmp); } catch { /* 忽略 */ }
+    log('写文件失败:', file, e.message);
+  }
 }
 
 function tagNames(s) {
@@ -895,6 +902,20 @@ function scoreSong(s, profile) {
 // ============================ 池子 ============================
 function poolFile() { return path.join(ROOT, `pool-${todayStr()}.json`); }
 
+/** 只保留当天的候选池；历史 pool-YYYYMMDD.json 不会再被读取，启动时清掉 */
+function cleanupOldPools() {
+  let removed = 0;
+  try {
+    const today = todayStr();
+    for (const name of fs.readdirSync(ROOT)) {
+      const m = /^pool-(\d{8})\.json$/.exec(name);
+      if (!m || m[1] === today) continue;
+      try { fs.unlinkSync(path.join(ROOT, name)); removed++; } catch { /* 可能正被占用 */ }
+    }
+  } catch { /* 目录读不到就算了 */ }
+  return removed;
+}
+
 function isComplete(s) {
   return s && s.hash && s.songname && s.ori_audio_name && s.author_name
     && s.time_length && s.sizable_cover;
@@ -1507,6 +1528,7 @@ function collectBody(req) {
 /** 原样转发给上游（用于非拦截路径，以及池子还没就绪时的降级） */
 /** 这些接口没有 userid 就是「游客通用投放」，降级转发时也必须补上 */
 const NEEDS_USER = /^\/(everyday\/recommend|top\/card)\b/;
+const REC_STATS = { count: 0, lastAt: 0 };
 
 async function passThrough(req, res) {
   const body = await collectBody(req);
@@ -1528,6 +1550,10 @@ function startServer() {
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const p = url.pathname;
+    if (p === '/everyday/recommend' || p === '/top/card') {
+      REC_STATS.count += 1;
+      REC_STATS.lastAt = Date.now();
+    }
 
     try {
       // 客户端带过来的登录态，留着后面读「我喜欢」用
@@ -1572,6 +1598,8 @@ function startServer() {
           hasAuth: !!lastAuth,
           likedSongs: pool?.likedHashes?.length ?? 0,
           playedSongs: pool ? pool.groups.all.filter(h => pool.songs[h]?.__source === 'played').length : 0,
+          recRequests: REC_STATS.count,
+          lastRecAt: REC_STATS.lastAt,
           building: !!poolBuilding,
           buildError: poolBuildError || null,
           taste: profile ? {
@@ -2017,6 +2045,8 @@ function runSelfTest() {
 
   // 不在启动时预构建：要等客户端带来登录态，才能把「我喜欢」一起读进来。
   // 首次请求会触发构建（6 秒内没建完就先透传原版结果，不会卡住客户端）。
+  const cleanedPools = cleanupOldPools();
+  if (cleanedPools) log(`已清理 ${cleanedPools} 个过期候选池缓存`);
   if (NATIVE_HOST) listenNativeHostStdin();
   startServer();
 })();
